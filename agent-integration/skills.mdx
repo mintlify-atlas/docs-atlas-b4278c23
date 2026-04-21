@@ -1,0 +1,55 @@
+---
+title: "Install the antd skill file to teach your code agent"
+description: "The antd skill file teaches Claude Code, Cursor, Codex, and Gemini CLI when and how to invoke each CLI command for writing components, debugging, and migrating."
+---
+
+The CLI ships with a skill file (`skills/antd/SKILL.md`) that follows the [agent skills protocol](https://github.com/nicepkg/agent-skills). Installing it gives your agent a detailed playbook: which commands to run for each antd scenario, when to use `--format json`, how to chain commands together, and when to avoid certain actions like unsolicited bug-report suggestions. The skill covers all 15 CLI commands across 10 common workflows.
+
+## Install the skill
+
+Run the following command in your project directory:
+
+```bash
+npx skills add ant-design/ant-design-cli
+```
+
+This copies the skill file into your agent's context directory so it is automatically available in every session.
+
+Alternatively, you can tell your agent directly:
+
+> Install `@ant-design/cli` and the antd skill from `ant-design/ant-design-cli`
+
+The agent will run `npm install`, execute `npx skills add`, and start using the CLI automatically.
+
+## What the skill teaches
+
+Once installed, the skill instructs your agent to:
+
+- **Query before writing** — run `antd info <Component>` before generating any antd component code, rather than relying on training data
+- **Match your antd version** — pass `--version` when your project uses a specific antd release; the CLI auto-detects from `node_modules` if no flag is given
+- **Use `--format json`** — parse structured output instead of regex-matching text
+- **Follow per-scenario workflows** — for example, `antd info` → `antd demo` → write code when building components; `antd env` → `antd doctor` → `antd info --version X` when debugging
+- **Lint after changes** — run `antd lint` on modified files to catch deprecated or incorrect usage
+- **Respect opt-out preferences** — never suggest filing bug reports when `ANTD_NO_AUTO_REPORT=1` is set
+
+The skill covers 10 scenarios: writing components, looking up documentation, debugging issues, migrating between versions, analyzing project usage, querying changelogs, exploring available components, collecting environment info, reporting antd bugs, and reporting CLI issues.
+
+## Disabling bug-report suggestions
+
+<Note>
+  Set `ANTD_NO_AUTO_REPORT=1` in your environment to prevent the agent from suggesting `antd bug` or `antd bug-cli` unless you explicitly ask. This is useful in CI environments or when you prefer to manage bug reports manually.
+</Note>
+
+```bash
+export ANTD_NO_AUTO_REPORT=1
+```
+
+## Compatible agents
+
+| Agent | Supported |
+|---|---|
+| Claude Code | Yes |
+| Cursor | Yes |
+| Codex | Yes |
+| Gemini CLI | Yes |
+| Any agent supporting the skills protocol | Yes |

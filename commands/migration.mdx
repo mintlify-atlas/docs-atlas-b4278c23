@@ -1,0 +1,154 @@
+---
+title: "antd migrate: upgrade between major antd versions"
+description: "antd migrate generates step-by-step checklists for v3→v4, v4→v5, and v5→v6 with per-component filtering and --apply to produce an agent migration prompt."
+---
+
+The `antd migrate` command gives you a structured checklist for upgrading between major antd versions. Each migration path documents every breaking and non-breaking change with component name, description, whether it can be auto-fixed, and before/after code examples. The `--apply` flag generates an agent-ready migration prompt for automatically applying all auto-fixable changes to your codebase.
+
+<Warning>
+Multi-version migrations (e.g. v3 directly to v6) are not supported. Migrate one major version at a time: v3→v4 first, then v4→v5, then v5→v6.
+</Warning>
+
+## Usage
+
+```bash
+antd migrate 3 4                     # v3 → v4 migration checklist
+antd migrate 4 5                     # v4 → v5 migration checklist
+antd migrate 5 6                     # v5 → v6 migration checklist
+antd migrate v4 v5                   # v prefix is accepted and normalized
+antd migrate 4 5 --component Select  # component-specific steps only
+antd migrate 4 5 --apply ./src       # generate agent migration prompt
+antd migrate 4 5 --format json       # structured JSON output
+antd migrate 4 5 --format markdown   # detailed markdown with before/after code
+```
+
+## Supported migration paths
+
+| Path | Steps |
+|---|---|
+| v3 → v4 | 15+ steps |
+| v4 → v5 | 25+ steps |
+| v5 → v6 | 30+ steps |
+
+Each step includes:
+
+- **Component** — which component the change applies to, or `Global` for project-wide changes
+- **Breaking** — whether the change is a breaking API change
+- **Description** — what changed
+- **Auto-fixable** — whether a codemod can apply it automatically
+- **Before/after code** — example showing the old and new usage
+- **Search pattern** — regex to find affected code
+- **Guide** — link to official migration documentation where relevant
+
+## Example output
+
+```text
+Migration Guide: v4 → v5
+
+  Select:
+    🔧 [BREAKING] Prop `dropdownClassName` renamed to `popupClassName`
+    🔧 [BREAKING] Prop `dropdownMatchSelectWidth` renamed to `popupMatchSelectWidth`
+
+  Global:
+    📝 [BREAKING] Less variables removed, use Design Token instead
+       Guide: https://ant.design/docs/react/migrate-less-variables
+
+Total: 2 steps (2 auto-fixable, 0 manual)
+```
+
+The `🔧` icon marks auto-fixable changes. The `📝` icon marks steps that require manual review.
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "from": "4",
+  "to": "5",
+  "steps": [
+    {
+      "component": "Select",
+      "breaking": true,
+      "description": "Prop `dropdownClassName` renamed to `popupClassName`",
+      "autoFixable": true,
+      "codemod": "v5-props-changed-migration"
+    },
+    {
+      "component": "Global",
+      "breaking": true,
+      "description": "Less variables removed, use Design Token instead",
+      "autoFixable": false,
+      "guide": "https://ant.design/docs/react/migrate-less-variables"
+    }
+  ],
+  "summary": { "total": 42, "autoFixable": 28, "manual": 14 }
+}
+```
+
+## Filtering by component
+
+Use `--component` to scope the output to a single component:
+
+```bash
+antd migrate 4 5 --component Select
+```
+
+This shows only the migration steps that apply to `Select`, which is useful when you want to migrate one component at a time or verify a specific change.
+
+## Auto-fix with --apply
+
+The `--apply` flag generates an agent-consumable migration prompt for a directory. Pass this prompt to your code agent to apply all auto-fixable changes. The CLI itself does not modify any files — it produces the instructions for an agent to execute.
+
+```bash
+antd migrate 4 5 --apply ./src
+```
+
+The output is a structured prompt that lists every auto-fixable change with its search regex and before/after code examples, followed by a separate section of manual changes that require human review.
+
+<Steps>
+
+<Step title="Generate the migration prompt">
+Run `--apply` pointing to your source directory:
+
+```bash
+antd migrate 4 5 --apply ./src
+```
+
+The CLI outputs the full migration instructions to stdout — auto-fixable steps with regex patterns and code examples, then manual steps with guidance.
+</Step>
+
+<Step title="Feed the prompt to your code agent">
+Pipe or paste the output into your code agent (Claude Code, Cursor, Codex, etc.). The agent will scan the target directory and apply each auto-fixable change, reporting every file modified.
+</Step>
+
+<Step title="Handle manual steps">
+After the agent applies the auto-fixable changes, address the manual migration steps listed in the output. These are changes that require human judgment — typically semantic, architectural, or behavioral changes that cannot be expressed as a simple search-and-replace.
+</Step>
+
+</Steps>
+
+**`--apply` JSON output (`--format json`)**
+
+```json
+{
+  "from": "4",
+  "to": "5",
+  "targetDir": "./src",
+  "autoFixSteps": [
+    {
+      "component": "Select",
+      "description": "Prop `dropdownClassName` renamed to `popupClassName`",
+      "searchPattern": "dropdownClassName",
+      "before": "<Select dropdownClassName=\"my-dropdown\" />",
+      "after": "<Select popupClassName=\"my-dropdown\" />"
+    }
+  ],
+  "manualSteps": [
+    {
+      "component": "Global",
+      "description": "Less variables removed, use Design Token instead",
+      "guide": "https://ant.design/docs/react/migrate-less-variables"
+    }
+  ],
+  "summary": { "totalAutoFix": 28, "totalManual": 14 }
+}
+```

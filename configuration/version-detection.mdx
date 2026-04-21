@@ -1,0 +1,78 @@
+---
+title: "How the CLI resolves your antd version automatically"
+description: "The CLI resolves antd version through a 4-step chain: --version flag, node_modules, package.json, then fallback 5.24.0 — with per-minor snapshot mapping."
+---
+
+When you run any `antd` command without an explicit `--version` flag, the CLI automatically determines which version of antd to target. It walks four sources in priority order and uses the first match it finds. You can always override this by passing `--version` explicitly.
+
+## Resolution order
+
+<Steps>
+  <Step title="--version flag (highest priority)">
+    If you pass `--version <semver>` on the command line, that value is used immediately and the remaining steps are skipped.
+
+    ```bash
+    antd info Button --version 5.20.0
+    antd list --version 4.24.0
+    ```
+
+    The version must be a full semver string such as `5.20.0`. The CLI maps it to the nearest available per-minor snapshot (see [snapshot resolution](#snapshot-resolution) below).
+  </Step>
+
+  <Step title="Installed version in node_modules">
+    If no flag is provided, the CLI reads `node_modules/antd/package.json` in the current working directory. The `version` field from that file is used.
+
+    This is the most common path for projects that have antd installed: the CLI automatically targets the exact version your project is running.
+  </Step>
+
+  <Step title="Declared version in package.json">
+    If antd is not found in `node_modules` (for example, in a fresh checkout or a monorepo root), the CLI reads the project's `package.json` and checks `dependencies`, `devDependencies`, and `peerDependencies` for an `antd` entry.
+
+    Range prefixes such as `^`, `~`, `>=`, and `<` are stripped, leaving the bare semver (e.g. `^5.20.0` → `5.20.0`).
+  </Step>
+
+  <Step title="Fallback version">
+    If antd cannot be found through any of the above steps, the CLI falls back to version `5.24.0`.
+
+    This ensures commands always return useful output even outside a project directory — for example, when exploring the API from a home directory or a scratch workspace.
+  </Step>
+</Steps>
+
+## Snapshot resolution
+
+The CLI bundles 55+ per-minor snapshots across v3, v4, v5, and v6. When a version is resolved (from any source), it is mapped to the best available snapshot:
+
+1. **Exact minor match** — the CLI looks up the minor series (e.g. `4.3` for `4.3.5`) in the version index. If a snapshot exists for that minor, it is loaded.
+2. **Nearest earlier minor** — if no exact minor snapshot exists, the CLI uses the largest available minor that is less than or equal to the requested minor within the same major.
+3. **Latest for major** — if neither match succeeds, the latest snapshot for that major version is used.
+
+For example, `--version 4.3.5` loads the `4.3.x` snapshot if available; otherwise it falls back to the nearest earlier minor such as `4.1.x`.
+
+This means you can query any published antd version and receive an accurate, version-specific API surface — not just "latest v5" or "latest v4".
+
+## Checking the detected version
+
+To see which version the CLI resolved and from which source, run `antd env`:
+
+```bash
+antd env --format json
+```
+
+The `dependencies.antd` field in the output shows the installed version. The source (`node_modules`, `package.json`, or `fallback`) is also tracked internally and included in diagnostic output.
+
+```json
+{
+  "dependencies": {
+    "antd": "5.22.0",
+    "react": "18.3.1"
+  }
+}
+```
+
+<Tip>
+  For reproducible queries — in CI, in agent skill files, or in MCP server configs — always pin the version explicitly with `--version`. This guarantees the same API data regardless of what is installed locally.
+
+  ```bash
+  antd info Button --version 5.20.0
+  ```
+</Tip>

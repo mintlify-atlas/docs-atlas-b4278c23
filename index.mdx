@@ -1,97 +1,51 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Ant Design CLI: Offline Antd Knowledge for Code Agents"
+description: "Query Ant Design component APIs, analyze project usage, and guide migrations across antd v3/v4/v5/v6 — fully offline, no API keys needed."
 ---
 
-## Setting up
+Ant Design CLI (`@ant-design/cli`) puts the entire Ant Design knowledge base on your command line. Every component prop, design token, demo, and changelog entry for antd v3 through v6 ships bundled in the package — queryable in milliseconds, with no network calls and no API keys required.
 
-Get your documentation site up and running in minutes.
+Built for code agents like Claude Code, Cursor, Codex, and Gemini CLI, the CLI outputs structured JSON on every command so agents can parse results programmatically. It also runs as an MCP server for native IDE integration.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install globally via npm, pnpm, or bun and get the `antd` command
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Run your first commands and explore component knowledge in minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Agent Integration" icon="robot" href="/agent-integration/overview">
+    Use the CLI as an agent skill or MCP server in your IDE
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Command Reference" icon="terminal" href="/commands/knowledge-query">
+    Full reference for all 15 commands with flags and output examples
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why Ant Design CLI?
 
-Everything you need to create world-class documentation.
+Code agents write better antd code when they have instant access to accurate API data. Without it, they rely on training data that may be outdated or incorrect for the specific antd version you're using.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+The CLI solves this by:
 
-## Need inspiration?
+- **Bundling 55+ per-minor snapshots** — query the exact API surface of `antd@5.3.0`, not just "latest v5"
+- **Shipping everything offline** — no remote fetch at runtime means zero latency and zero API key management
+- **Providing structured output** — `--format json` on every command gives agents machine-parseable data with clean stdout/stderr separation
+- **Supporting both languages** — every component name, description, and doc has English and Chinese variants
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## What's included
+
+<CardGroup cols={2}>
+  <Card title="Knowledge Query Commands" icon="magnifying-glass" href="/commands/knowledge-query">
+    List components, inspect props, view docs, get demo code, query design tokens, and diff APIs across versions
+  </Card>
+  <Card title="Project Analysis Commands" icon="chart-bar" href="/commands/project-analysis">
+    Diagnose configuration issues, scan usage statistics, lint deprecated APIs, and collect environment info
+  </Card>
+  <Card title="Migration Guide" icon="arrow-right-arrow-left" href="/commands/migration">
+    Step-by-step migration checklists for v3→v4, v4→v5, and v5→v6 with optional auto-fix
+  </Card>
+  <Card title="MCP Server" icon="plug" href="/agent-integration/mcp-server">
+    Run as a Model Context Protocol server for native Claude Desktop and Cursor integration
+  </Card>
+</CardGroup>

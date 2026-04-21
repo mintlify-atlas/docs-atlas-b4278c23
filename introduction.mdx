@@ -1,0 +1,51 @@
+---
+title: "What is Ant Design CLI? Overview and key features"
+description: "@ant-design/cli bundles antd v3–v6 metadata locally so code agents can query accurate component APIs entirely offline, with no network calls or API keys."
+---
+
+Ant Design CLI (`@ant-design/cli`) is a command-line tool that ships the entire Ant Design knowledge base inside the npm package. Every component prop, design token, demo, and changelog entry for antd v3 through v6 is bundled locally — no network calls, no API keys, and no latency. This page explains what the CLI does, how it is structured, and which integration path fits your workflow.
+
+Built for code agents like Claude Code, Cursor, Codex, and Gemini CLI, the CLI outputs structured JSON on every command so agents can parse results programmatically. It also runs as an MCP server for native IDE integration.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install globally via npm, pnpm, or bun and get the `antd` command
+  </Card>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Run your first commands and explore component knowledge in minutes
+  </Card>
+  <Card title="Agent Integration" icon="robot" href="/agent-integration/overview">
+    Use the CLI as an agent skill or MCP server in your IDE
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="/commands/knowledge-query">
+    Full reference for all 15 commands with flags and output examples
+  </Card>
+</CardGroup>
+
+## Why Ant Design CLI?
+
+Code agents write better antd code when they have instant access to accurate API data. Without it, they rely on training data that may be outdated or incorrect for the specific antd version you're using.
+
+The CLI solves this by:
+
+- **Bundling 55+ per-minor snapshots** — query the exact API surface of `antd@5.3.0`, not just "latest v5"
+- **Shipping everything offline** — no remote fetch at runtime means zero latency and zero API key management
+- **Providing structured output** — `--format json` on every command gives agents machine-parseable data with clean stdout/stderr separation
+- **Supporting both languages** — every component name, description, and doc has English and Chinese variants
+
+## What's included
+
+<CardGroup cols={2}>
+  <Card title="Knowledge Query Commands" icon="magnifying-glass" href="/commands/knowledge-query">
+    List components, inspect props, view docs, get demo code, query design tokens, and diff APIs across versions
+  </Card>
+  <Card title="Project Analysis Commands" icon="chart-bar" href="/commands/project-analysis">
+    Diagnose configuration issues, scan usage statistics, lint deprecated APIs, and collect environment info
+  </Card>
+  <Card title="Migration Guide" icon="arrow-right-arrow-left" href="/commands/migration">
+    Step-by-step migration checklists for v3→v4, v4→v5, and v5→v6 with optional auto-fix
+  </Card>
+  <Card title="MCP Server" icon="plug" href="/agent-integration/mcp-server">
+    Run as a Model Context Protocol server for native Claude Desktop and Cursor integration
+  </Card>
+</CardGroup>

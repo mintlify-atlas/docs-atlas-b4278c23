@@ -1,0 +1,109 @@
+---
+title: "Set up the antd MCP server in Claude Desktop or Cursor"
+description: "Run `antd mcp` as a stdio MCP server exposing 7 antd knowledge tools and 2 prompts natively inside Claude Desktop, Cursor, or any MCP-compatible IDE."
+---
+
+The `antd mcp` command starts a stdio server that implements the [Model Context Protocol](https://modelcontextprotocol.io). Once connected, your IDE can call antd knowledge tools directly — no shell commands, no extra setup per query. All tools operate entirely on bundled data: no network calls, no API keys, and no side effects.
+
+## Starting the server
+
+```bash
+antd mcp                                # start with auto-detected antd version
+antd mcp --version 5.20.0              # pin to a specific antd version
+antd mcp --version 5.20.0 --lang zh    # pin version and use Chinese output
+```
+
+The `--version` and `--lang` flags are resolved once at server startup and apply to every subsequent tool call. Version auto-detection follows the same priority as all other CLI commands: `--version` flag → `node_modules/antd` → `package.json` dependencies → fallback `5.24.0`.
+
+## IDE configuration
+
+<Tabs>
+  <Tab title="Claude Desktop">
+    Add the following to your `claude_desktop_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "antd": {
+          "command": "antd",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+
+    To pin a specific antd version, add `"--version"` and the version string to the `args` array:
+
+    ```json
+    {
+      "mcpServers": {
+        "antd": {
+          "command": "antd",
+          "args": ["mcp", "--version", "5.20.0"]
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add the following to your Cursor MCP configuration:
+
+    ```json
+    {
+      "mcpServers": {
+        "antd": {
+          "command": "antd",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+
+    To pin a specific antd version:
+
+    ```json
+    {
+      "mcpServers": {
+        "antd": {
+          "command": "antd",
+          "args": ["mcp", "--version", "5.20.0"]
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Available tools
+
+The server exposes 7 tools. All tool outputs are JSON.
+
+<Note>
+  All tools are read-only queries against bundled data. They have no side effects, make no network calls, and are fully idempotent. MCP annotations: `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`.
+</Note>
+
+| Tool | Description |
+|---|---|
+| `antd_list` | List all available antd components with names, categories, and descriptions |
+| `antd_info` | Get component API — props, types, and default values |
+| `antd_doc` | Get the full markdown documentation for a component |
+| `antd_demo` | Get demo source code; without a name lists all demos, with a name returns specific demo code |
+| `antd_token` | Query design tokens — global tokens without a component, component-level tokens with one |
+| `antd_semantic` | Query the semantic customization structure (`classNames`/`styles`) of a component |
+| `antd_changelog` | Query changelog entries or diff the API between two versions |
+
+## Available prompts
+
+The server exposes 2 prompts that set the agent's behavior for antd-related tasks.
+
+| Prompt | Description |
+|---|---|
+| `antd-expert` | General Ant Design expert assistant — establishes a tool usage workflow, avoids duplicate calls, and queries documentation before generating code |
+| `antd-page-generator` | Page generation assistant — fetches all relevant component docs and examples before producing complete, runnable React pages |
+
+## Startup flags
+
+| Flag | Description | Default |
+|---|---|---|
+| `--version <v>` | Pin antd version for all tool calls (e.g. `5.20.0`) | Auto-detected |
+| `--lang en\|zh` | Output language for all tool calls | `en` |

@@ -1,0 +1,338 @@
+---
+title: "Analyze antd usage and diagnose project issues"
+description: "Four commands — doctor, env, usage, lint — for diagnosing antd config problems, scanning imports, collecting environment info, and checking best practices."
+---
+
+The project analysis commands examine your codebase and environment rather than the antd knowledge base. They use AST-based analysis (powered by `oxc-parser`) for precise detection of import patterns and prop usage, and static scanning of `node_modules` for dependency health. All four commands support `--format json` for structured output.
+
+<AccordionGroup>
+
+<Accordion title="antd doctor — diagnostic checks">
+
+Runs a series of diagnostic checks against your project to surface configuration issues before they cause runtime problems. The checks cover antd installation, React compatibility, duplicate packages, peer dependencies, theme config, Babel plugins, CSS-in-JS setup, and compatibility across the `@ant-design/*` ecosystem.
+
+```bash
+antd doctor
+antd doctor --format json
+```
+
+**Checks performed (in order)**
+
+| Check | What it verifies |
+|---|---|
+| `antd-installed` | antd is present in `node_modules` |
+| `react-compat` | React version is compatible with the installed antd version |
+| `duplicate-install` | No multiple antd installations across nested `node_modules` |
+| `dayjs-duplicate` | No duplicate dayjs installations |
+| `cssinjs-duplicate` | No duplicate `@ant-design/cssinjs` installations |
+| `cssinjs-compat` | Installed `@ant-design/cssinjs` satisfies antd's peer requirement |
+| `icons-compat` | Installed `@ant-design/icons` satisfies antd's peer requirement |
+| `theme-config` | No legacy Less-variable theme config when using antd v5+ |
+| `babel-plugin` | `babel-plugin-import` is configured but not needed for antd v5+ (warning only) |
+| `cssinjs` | `@ant-design/cssinjs` is present for SSR style extraction |
+| `ecosystem-compat:<name>` | Each installed `@ant-design/*` package satisfies its own `peerDependencies` (one check per package) |
+
+**Example output**
+
+```text
+antd Doctor
+
+  ✓ [antd-installed] antd 5.22.0 is installed
+  ✓ [react-compat] React 18.3.1 is compatible with antd 5.22.0
+  ✗ [duplicate-install] Found 2 antd installations: 5.22.0, 5.18.0
+    → Run `npm dedupe` or check your dependency tree
+  ⚠ [cssinjs] No @ant-design/cssinjs found, SSR style extraction will not work
+    → Install @ant-design/cssinjs if you need SSR support
+
+Summary: 8 passed, 1 warnings, 1 failed
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "version": "5.20.0",
+  "checks": [
+    {
+      "name": "react-compat",
+      "status": "pass",
+      "message": "React 18.2.0 is compatible with antd 5.20.0"
+    },
+    {
+      "name": "duplicate-install",
+      "status": "fail",
+      "severity": "error",
+      "message": "Found 2 antd installations: 5.20.0, 5.18.0",
+      "suggestion": "Run `npm dedupe` or check your dependency tree"
+    },
+    {
+      "name": "cssinjs",
+      "status": "warn",
+      "severity": "warning",
+      "message": "No @ant-design/cssinjs found, SSR style extraction will not work"
+    }
+  ],
+  "summary": { "pass": 8, "warn": 1, "fail": 1 }
+}
+```
+
+</Accordion>
+
+<Accordion title="antd env [dir] — environment info">
+
+Collects all antd-related environment information in one shot: OS, Node version, package managers, installed browsers, core antd dependencies, the full `@ant-design/*` and `rc-*` ecosystem, and build tools. Designed to be pasted into GitHub issues or fed to an AI for diagnosis.
+
+```bash
+antd env                            # text output (paste into GitHub Issues)
+antd env --format json              # structured JSON for AI consumption
+antd env --format markdown          # markdown tables
+antd env ./my-project               # scan a specific project directory
+```
+
+The command does not run any project code — it performs purely static scanning of `node_modules` and the system environment. Uninstalled core dependencies appear as `"Not found"` in text output or `null` in JSON.
+
+**Six categories collected**
+
+1. **System** — OS name and version
+2. **Binaries** — Node.js, npm/pnpm/yarn/bun versions, npm registry URL
+3. **Browsers** — Chrome, Firefox, Safari, Edge versions
+4. **Dependencies** — `antd`, `react`, `react-dom`, `dayjs`, `@ant-design/cssinjs`, `@ant-design/icons`
+5. **Ecosystem** — all installed `@ant-design/*` and `rc-*` packages
+6. **Build Tools** — frameworks (umi, next, remix, taro, etc.), bundlers (webpack, vite, rspack), compilers (TypeScript, Babel, SWC), CSS tools (less, sass, tailwindcss)
+
+**Example text output**
+
+```text
+Environment
+
+  System:
+    OS        macOS 15.3
+
+  Binaries:
+    Node      20.11.0
+    pnpm      9.1.0
+    Registry  https://registry.npmmirror.com/
+
+  Browsers:
+    Chrome    131.0.6778.86
+    Safari    18.3
+
+  Dependencies:
+    antd                 5.22.0
+    react                18.3.1
+    react-dom            18.3.1
+    dayjs                1.11.13
+    @ant-design/cssinjs  1.22.1
+    @ant-design/icons    5.5.2
+
+  Ecosystem:
+    @ant-design/pro-components  2.8.1
+    rc-field-form               2.7.0
+
+  Build Tools:
+    umi         4.3.0
+    typescript  5.6.3
+    less        4.2.0
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "system": { "OS": "macOS 15.3" },
+  "binaries": {
+    "Node": "20.11.0",
+    "pnpm": "9.1.0",
+    "Registry": "https://registry.npmmirror.com/"
+  },
+  "browsers": { "Chrome": "131.0.6778.86", "Safari": "18.3" },
+  "dependencies": {
+    "antd": "5.22.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "dayjs": "1.11.13",
+    "@ant-design/cssinjs": "1.22.1",
+    "@ant-design/icons": "5.5.2"
+  },
+  "ecosystem": {
+    "@ant-design/pro-components": "2.8.1",
+    "rc-field-form": "2.7.0"
+  },
+  "buildTools": {
+    "umi": "4.3.0",
+    "typescript": "5.6.3",
+    "less": "4.2.0"
+  }
+}
+```
+
+</Accordion>
+
+<Accordion title="antd usage [dir] — import scanning">
+
+Scans a project for antd component usage statistics using AST-based analysis. Counts direct named imports (`import { Button } from 'antd'`), detects sub-component JSX usage (`<Form.Item>`, `<Table.Column>`), and separates known antd components from non-component exports like `message` and `theme`. TypeScript type-only imports (`import { type X }`) are excluded.
+
+```bash
+antd usage                          # scan current directory
+antd usage ./src                    # scan specific directory
+antd usage -f Button                # filter to one component
+antd usage ./src -f Form            # combine directory and filter
+antd usage --format json
+```
+
+The scanner skips `node_modules`, `dist`, `build`, `.next`, `.git`, and `.umi*` directories automatically.
+
+**Example output**
+
+```text
+Scanned 42 files in ./src
+
+  Button — 18 imports across 2 files
+  Form — 12 imports across 5 files
+    Form.Item: 35 usages
+    Form.List: 3 usages
+  Table — 8 imports across 1 file
+
+Total: 3 components, 38 imports
+
+Non-component antd exports (2):
+  message — 5 imports across 3 files
+  theme — 2 imports across 1 file
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "scanned": 42,
+  "components": [
+    {
+      "name": "Button",
+      "imports": 18,
+      "files": ["src/pages/home.tsx", "src/components/Header.tsx"]
+    },
+    {
+      "name": "Form",
+      "imports": 12,
+      "subComponents": { "Form.Item": 35, "Form.List": 3 }
+    },
+    {
+      "name": "Table",
+      "imports": 8,
+      "files": ["src/pages/list.tsx"]
+    }
+  ],
+  "nonComponents": [
+    { "name": "message", "imports": 5, "files": ["src/utils/notify.ts"] },
+    { "name": "theme", "imports": 2, "files": ["src/theme.ts"] }
+  ],
+  "summary": { "totalComponents": 3, "totalImports": 38 }
+}
+```
+
+</Accordion>
+
+<Accordion title="antd lint [target] — best practices">
+
+Checks antd usage against four rule categories using AST-based analysis. Deprecation rules are derived from the bundled metadata at runtime, so they are always accurate for the detected antd version. This is complementary to ESLint — it covers antd-specific knowledge that generic rules cannot detect.
+
+```bash
+antd lint ./src
+antd lint ./src/pages/home.tsx
+antd lint --only deprecated
+antd lint --only a11y
+antd lint --only usage
+antd lint --only performance
+antd lint --only deprecated --format json --antd-alias @shared-components
+```
+
+Use `--antd-alias <source>` to treat additional package names as aliases of `antd` (e.g. an internal wrapper). Repeat the flag for multiple packages; `antd` is always included.
+
+**Rule categories**
+
+<AccordionGroup>
+
+<Accordion title="deprecated — deprecated props and components">
+
+Detects deprecated props (with replacement info from metadata) and deprecated component usage:
+
+- `BackTop` → use `FloatButton.BackTop` instead
+- `Button.Group` → use `Space.Compact` instead
+- `Input.Group` → use `Space.Compact` instead
+- Any prop marked as deprecated in the bundled metadata for the detected antd version
+
+Deprecated prop detection uses precise AST traversal to match props to their owning JSX element, eliminating false positives from sibling components with the same prop name.
+
+</Accordion>
+
+<Accordion title="a11y — accessibility">
+
+Checks for common accessibility gaps:
+
+- `Image` component missing `alt` prop
+- Clickable icons (components ending in `Icon` with `onClick`) missing `aria-label`
+
+</Accordion>
+
+<Accordion title="usage — prop combination mistakes">
+
+Detects runtime warning conditions sourced from antd's own validation logic:
+
+- `Form.Item` with both `shouldUpdate` and `dependencies`
+- `Button` with `ghost` and `type="link"` or `type="text"`
+- `Checkbox` using `value` outside `Checkbox.Group` (should be `checked`)
+- `Divider` with `type="vertical"` and children
+- `Select` with `maxCount` without `mode="multiple"` or `mode="tags"`
+- `Menu` with `inlineCollapsed` without `mode="inline"`
+- `QRCode` missing required `value` prop
+- `Typography.Link` with `ellipsis` as an object (only boolean supported)
+- `Typography.Text` with `ellipsis` containing `expandable` or `rows`
+- `Radio` with `optionType` (only valid on `Radio.Group`)
+- `TreeSelect` with `multiple={false}` and `treeCheckable` (conflict)
+
+</Accordion>
+
+<Accordion title="performance — performance issues">
+
+Flags patterns that can hurt runtime performance:
+
+- Wildcard imports from `antd`, `antd/*`, or any configured `--antd-alias` package (use named imports instead)
+- `virtual={false}` on `Select` or `TreeSelect` (disables virtual scroll, causes slowdowns with large datasets)
+
+</Accordion>
+
+</AccordionGroup>
+
+**Example output**
+
+```text
+Scanned 42 files. Found 2 issues:
+
+  ⚠ src/pages/home.tsx:12 [deprecated]
+    Button `ghost` is deprecated (since 5.12.0). Please use `variant` instead
+  ⚠ src/components/Form.tsx:34 [usage]
+    `shouldUpdate` and `dependencies` should not be used together on Form.Item
+
+Summary: 1 deprecated, 0 a11y, 1 usage, 0 performance
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "issues": [
+    {
+      "file": "src/pages/home.tsx",
+      "line": 12,
+      "rule": "deprecated",
+      "severity": "warning",
+      "message": "Button `ghost` is deprecated (since 5.12.0). Please use `variant` instead"
+    }
+  ],
+  "summary": { "total": 1, "deprecated": 1, "a11y": 0, "usage": 0, "performance": 0 }
+}
+```
+
+</Accordion>
+
+</AccordionGroup>

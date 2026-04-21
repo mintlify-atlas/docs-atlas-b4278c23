@@ -1,0 +1,31 @@
+---
+title: "Integrate Ant Design CLI with AI code agents and IDEs"
+description: "Connect the antd CLI to Claude Code, Cursor, Codex, and Gemini CLI via the skill file protocol or the built-in MCP server for native IDE tool support."
+---
+
+Ant Design CLI is designed from the ground up for AI code agents. It ships with two integration modes — a **skill file** that teaches agents when and how to invoke each command, and an **MCP server** that exposes antd knowledge as native tools inside MCP-compatible IDEs. Both modes give agents offline access to the full antd API surface without network calls or API keys.
+
+## Integration modes
+
+**Skill file** — The CLI includes a skill file (`skills/antd/SKILL.md`) that follows the [agent skills protocol](https://github.com/nicepkg/agent-skills). Installing it teaches your agent which commands to run for each scenario: writing component code, debugging issues, migrating versions, and more. This is the quickest way to get started and works with every major agent.
+
+**MCP server** — The `antd mcp` command starts a stdio server implementing the [Model Context Protocol](https://modelcontextprotocol.io). This exposes 7 antd tools and 2 prompts directly inside your IDE's native tool UI, without any shell invocation by the agent. Use this when your IDE has first-class MCP support.
+
+## Supported agents
+
+| Agent | Skill file | MCP server |
+|---|---|---|
+| Claude Code | Yes | Yes |
+| Cursor | Yes | Yes |
+| Codex | Yes | — |
+| Gemini CLI | Yes | — |
+| Any MCP-compatible IDE | — | Yes |
+
+<CardGroup cols={2}>
+  <Card title="MCP server" icon="plug" href="/agent-integration/mcp-server">
+    Configure the `antd mcp` stdio server in Claude Desktop, Cursor, or any MCP-compatible IDE
+  </Card>
+  <Card title="Agent skill" icon="robot" href="/agent-integration/skills">
+    Install the skill file to teach your agent when and how to use each CLI command
+  </Card>
+</CardGroup>

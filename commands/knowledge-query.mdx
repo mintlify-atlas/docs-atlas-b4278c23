@@ -1,0 +1,328 @@
+---
+title: "Query antd component APIs, tokens, and changelogs"
+description: "Seven commands — list, info, doc, demo, token, semantic, changelog — query antd component APIs, design tokens, demo source code, and version diffs offline."
+---
+
+The knowledge query commands give you instant access to every prop, token, demo, and changelog entry bundled with the CLI. All metadata is local — no network calls, no API keys, no latency. Every command supports `--format json` for structured output suited to code agents, `--version` to target a specific antd release, and `--lang zh` to switch to Chinese.
+
+<AccordionGroup>
+
+<Accordion title="antd list — list all components">
+
+Lists every component available in the detected (or specified) antd version, with its Chinese name, description, and the version it was introduced.
+
+```bash
+antd list                       # all components
+antd list --version 5.0.0       # components available in v5.0.0
+antd list --format json         # structured output
+```
+
+**Example output**
+
+```text
+Component       组件名     Description                                                Since
+--------------  -------  -------------------------------------------------------  ------
+Button          按钮       To trigger an operation.                                  4.0.0
+Table           表格       A table displays rows of data.                            4.0.0
+Form            表单       High performance Form component with data scope management. 4.0.0
+Select          选择器      Select component to select value from options.            4.0.0
+Modal           对话框      Modal dialogs.                                            4.0.0
+ColorPicker     颜色选择器   Used for color selection.                                 5.5.0
+```
+
+**JSON output (`--format json`)**
+
+```json
+[
+  {
+    "name": "Button",
+    "nameZh": "按钮",
+    "description": "To trigger an operation.",
+    "descriptionZh": "按钮用于开始一个即时操作。",
+    "since": "0.x"
+  }
+]
+```
+
+</Accordion>
+
+<Accordion title="antd info <Component> — props table">
+
+Returns a props table for a component: property names, types, default values, and the version each prop was introduced. Add `--detail` for descriptions, deprecation status, FAQ, and related components. Add `--version` to query a historical API snapshot.
+
+```bash
+antd info Button                    # props table
+antd info Button --detail           # + descriptions, since, deprecated, FAQ
+antd info Button --version 4.24.0   # v4 API snapshot
+antd info Button --format json      # structured output
+```
+
+**Example output**
+
+```text
+Button (按钮) — To trigger an operation.
+
+Property         Type                                          Default   Since
+---------------  --------------------------------------------  --------  ------
+autoInsertSpace  boolean                                       true      5.17.0
+block            boolean                                       false     -
+classNames       Record<SemanticDOM, string>                   -         5.4.0
+disabled         boolean                                       false     -
+href             string                                        -         -
+icon             ReactNode                                     -         -
+loading          boolean | { delay: number, icon: ReactNode }  false     -
+size             large | middle | small                        middle    -
+type             primary | default | dashed | text | link      default   -
+variant          outlined | dashed | solid | filled | text     -         5.13.0
+onClick          (event: React.MouseEvent) => void             -         -
+```
+
+**JSON output (concise)**
+
+```json
+{
+  "name": "Splitter",
+  "description": "Split panels to isolate",
+  "props": [
+    { "name": "layout", "type": "`horizontal` | `vertical`", "default": "`horizontal`" },
+    { "name": "lazy", "type": "`boolean`", "default": "`false`" }
+  ],
+  "subComponentProps": {
+    "Splitter.Panel": [
+      { "name": "defaultSize", "type": "`number | string`", "default": "-" },
+      { "name": "resizable", "type": "`boolean`", "default": "`true`" }
+    ]
+  }
+}
+```
+
+**JSON output (`--detail`)**
+
+```json
+{
+  "name": "Button",
+  "description": "To trigger an operation.",
+  "whenToUse": "A button means an operation (or a series of operations)...",
+  "props": [
+    {
+      "name": "type",
+      "type": "primary | default | dashed | text | link",
+      "default": "default",
+      "description": "Set button type",
+      "since": "1.0.0",
+      "deprecated": false,
+      "required": false
+    }
+  ],
+  "methods": [],
+  "related": ["Button.Group", "Dropdown.Button"],
+  "faq": []
+}
+```
+
+<Note>
+For components without sub-components (e.g. `Button`), the `subComponentProps` field is omitted from JSON output. Text output for components with sub-components shows the main props table first, then each sub-component section labeled with its full name (e.g. `Splitter.Panel`).
+</Note>
+
+</Accordion>
+
+<Accordion title="antd doc <Component> — full markdown docs">
+
+Outputs the complete API documentation for a component in markdown format. Useful when you need the full component reference in a single call rather than the condensed props table from `antd info`.
+
+```bash
+antd doc Button                     # full markdown docs to stdout
+antd doc Button --format json       # { name, doc }
+antd doc Button --lang zh           # Chinese documentation
+```
+
+For `text` and `markdown` formats, the raw markdown content is written directly to stdout with no additional decoration.
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "name": "Button",
+  "doc": "## Button\n\nTo trigger an operation.\n\n### When To Use\n..."
+}
+```
+
+<Note>
+Returns error code `DOC_NOT_AVAILABLE` if documentation is not available for the component. This can happen with older CLI versions that predate doc bundling.
+</Note>
+
+</Accordion>
+
+<Accordion title="antd demo <Component> [name] — demo source code">
+
+Retrieves runnable TSX demo source code for a component. Omit the demo name to list all available demos; provide it to get the full source code and description for that specific demo.
+
+```bash
+antd demo Button                    # list all available demos
+antd demo Button basic              # get demo source code
+antd demo Button basic --format json
+```
+
+**Example — listing demos**
+
+```text
+Button Demos:
+
+  basic — Basic
+    There are `primary` button, `default` button, `dashed` button ...
+  icon — Icon Button
+    ...
+```
+
+**Example — single demo source**
+
+```text
+Button / Basic Usage
+There are `primary` button, `default` button, `dashed` button, `text` button and `link` button in antd.
+
+import React from 'react';
+import { Button } from 'antd';
+
+const App: React.FC = () => (
+  <Button type="primary">Primary Button</Button>
+);
+
+export default App;
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "component": "Button",
+  "demo": "basic",
+  "title": "Basic Usage",
+  "description": "There are `primary` button, `default` button, `dashed` button, `text` button and `link` button in antd.",
+  "code": "import React from 'react';\nimport { Button } from 'antd';\n\nconst App: React.FC = () => (\n  <Button type=\"primary\">Primary Button</Button>\n);\n\nexport default App;"
+}
+```
+
+</Accordion>
+
+<Accordion title="antd token [Component] — design tokens">
+
+Queries global or component-level Design Tokens. Without a component argument, lists all global tokens such as `colorPrimary` and `borderRadius`. With a component name, shows the tokens that component exposes.
+
+```bash
+antd token                          # global tokens (colorPrimary, borderRadius, ...)
+antd token Button                   # component-level tokens
+antd token --format json            # structured output
+```
+
+<Note>
+Design Tokens are only available in antd v5 and later. For v4, the command returns an `UNSUPPORTED_VERSION_FEATURE` error with a suggestion to upgrade. For v3, it suggests using Less variables instead.
+</Note>
+
+</Accordion>
+
+<Accordion title="antd semantic <Component> — classNames/styles structure">
+
+Shows the semantic customization structure for a component — the keys available in its `classNames` and `styles` props, each with a description of what area it targets.
+
+```bash
+antd semantic Table
+antd semantic Table --format json
+```
+
+**Example output**
+
+```text
+Table Semantic Structure:
+├── header         # Table header area
+├── body           # Table body area
+├── footer         # Table footer area
+├── cell           # Table cell
+├── row            # Table row
+└── wrapper        # Outer wrapper
+
+Usage:
+  <Table classNames={{ header: 'my-header', cell: 'my-cell' }} />
+  <Table styles={{ header: { background: '#fff' } }} />
+```
+
+**JSON output (`--format json`)**
+
+```json
+{
+  "name": "Table",
+  "semanticStructure": [
+    { "key": "header", "description": "Table header area" },
+    { "key": "body", "description": "Table body area" },
+    { "key": "footer", "description": "Table footer area" },
+    { "key": "cell", "description": "Table cell" },
+    { "key": "row", "description": "Table row" },
+    { "key": "wrapper", "description": "Outer wrapper" }
+  ]
+}
+```
+
+<Note>
+Semantic structure is only available in antd v5 and later. The `classNames`/`styles` customization API was introduced in v5. For v3 or v4, the command returns `UNSUPPORTED_VERSION_FEATURE`.
+</Note>
+
+</Accordion>
+
+<Accordion title="antd changelog — version entries and API diffs">
+
+Queries changelog entries by version or range, or compares the API surface between two versions to show added, removed, and changed props. Cross-major-version diffing (e.g. v4 vs v5) is supported because the component schema is consistent across versions.
+
+```bash
+antd changelog 5.22.0               # single version entries
+antd changelog 5.21.0..5.24.0      # version range (inclusive, full semver)
+antd changelog 4.24.0 5.0.0         # API diff between two versions
+antd changelog 4.24.0 5.0.0 Select  # API diff for Select only
+antd changelog --format json
+```
+
+<Tip>
+The version range syntax is `<from>..<to>` (two dots, inclusive on both ends). Both `from` and `to` must be full semver strings (e.g. `5.10.0`, not `5.10`). Providing two separate version arguments switches to API diff mode.
+</Tip>
+
+**Changelog entries output**
+
+```text
+## 5.22.0 (2024-09-10)
+
+  🆕 ColorPicker Added gradient color support
+  🐞 Table Fixed virtual scroll with sticky columns
+  💄 Button Updated hover styles for outlined variant
+```
+
+**API diff output**
+
+```text
+API Diff: 4.24.0 → 5.0.0
+
+  Select:
+    + popupClassName: string
+    - dropdownClassName: string (replaced by popupClassName)
+    ~ dropdownMatchSelectWidth: boolean → popupMatchSelectWidth
+```
+
+**JSON output — API diff (`--format json`)**
+
+```json
+{
+  "component": "Select",
+  "from": "4.24.0",
+  "to": "5.0.0",
+  "added": [
+    { "name": "popupClassName", "type": "string" }
+  ],
+  "removed": [
+    { "name": "dropdownClassName", "replacement": "popupClassName" }
+  ],
+  "changed": [
+    { "name": "dropdownMatchSelectWidth", "renamed": "popupMatchSelectWidth" }
+  ]
+}
+```
+
+</Accordion>
+
+</AccordionGroup>

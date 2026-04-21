@@ -1,0 +1,107 @@
+---
+title: "Global CLI flags: --format, --version, --lang, --detail"
+description: "Five flags — --format, --version, --lang, --detail, and -V — apply to every antd command and control output format, target antd version, and language."
+---
+
+Every `antd` command accepts the same set of global flags. You can combine them freely: for example, `antd info Button --format json --lang zh --version 4.24.0` produces Chinese JSON output for the v4 API surface.
+
+## Flags
+
+<ParamField path="--format" type="json | text | markdown" default="text">
+  Controls the output format. Use `text` for human-readable terminal output, `markdown` for pasting into documents, and `json` for structured output that code agents and scripts can parse reliably.
+</ParamField>
+
+<ParamField path="--version" type="string">
+  Target antd version, specified as a full semver string (e.g. `5.20.0`). When set, the CLI queries that version's API surface instead of auto-detecting from the project. See [version detection](/configuration/version-detection) for the full resolution order.
+</ParamField>
+
+<ParamField path="--lang" type="en | zh" default="en">
+  Output language. Set to `zh` to receive Chinese component names, descriptions, and documentation.
+</ParamField>
+
+<ParamField path="--detail" type="boolean" default="false">
+  When present, commands return extended information. For `antd info`, this adds prop descriptions, `since` versions, deprecated status, FAQ entries, and related components.
+</ParamField>
+
+<ParamField path="-V, --cli-version" type="boolean">
+  Prints the installed CLI version and exits. Note that `-V` is used for the CLI version — `--version` targets the antd version, not the CLI itself.
+</ParamField>
+
+## Using --format json for agent consumption
+
+When an AI agent or script calls `antd`, pass `--format json` to get clean, machine-parseable output with no decorative text. The JSON is written to **stdout**; any notices (such as update availability) go to **stderr** and never mix with the data stream.
+
+```bash
+antd info Button --format json
+```
+
+```json
+{
+  "name": "Button",
+  "description": "To trigger an operation.",
+  "props": [
+    {"name": "type", "type": "primary | default | dashed | text | link", "default": "default"},
+    {"name": "size", "type": "large | middle | small", "default": "middle"},
+    {"name": "disabled", "type": "boolean", "default": "false"},
+    {"name": "loading", "type": "boolean | { delay: number, icon: ReactNode }", "default": "false"}
+  ]
+}
+```
+
+```bash
+antd list --format json
+```
+
+```json
+[
+  {"name": "Button", "nameZh": "按钮", "description": "To trigger an operation.", "descriptionZh": "按钮用于开始一个即时操作。", "since": "0.x"},
+  {"name": "Table", "nameZh": "表格", "description": "A table displays rows of data.", "since": "0.x"}
+]
+```
+
+<Note>
+  `--format json` output goes exclusively to stdout. Update notices and other status messages always go to stderr, so piping or redirecting stdout captures only the JSON payload.
+</Note>
+
+## Using --lang zh for Chinese output
+
+Pass `--lang zh` to switch all text — component names, descriptions, prop descriptions, and documentation — to Chinese. This works with every command that returns text content.
+
+```bash
+antd doc Button --lang zh
+antd info Select --lang zh --format json
+antd list --lang zh
+```
+
+Example text output with `--lang zh`:
+
+```text
+Button (按钮) — 按钮用于开始一个即时操作。
+
+Property         Type                                          Default   Since
+---------------  --------------------------------------------  --------  ------
+block            boolean                                       false     -
+disabled         boolean                                       false     -
+type             primary | default | dashed | text | link      default   -
+```
+
+## Combining flags
+
+Flags compose. The following example queries the v4 API for `Select`, returns full detail, in Chinese, as JSON — useful for feeding directly to an agent context:
+
+```bash
+antd info Select --version 4.24.0 --detail --lang zh --format json
+```
+
+To pin a version for an MCP server session, add `--version` and `--lang` to the `args` array in your IDE config. These are resolved once at server startup and apply to all tool calls.
+
+```json
+{
+  "mcpServers": {
+    "antd": {
+      "command": "antd",
+      "args": ["mcp", "--version", "5.20.0", "--lang", "zh"]
+    }
+  }
+}
+```

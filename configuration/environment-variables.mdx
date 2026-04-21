@@ -1,0 +1,63 @@
+---
+title: "Environment variables that control antd CLI behavior"
+description: "Three env vars configure antd CLI behavior: ANTD_NO_AUTO_REPORT disables bug-report prompts, NO_UPDATE_CHECK and CI skip the silent npm version check."
+---
+
+The CLI reads a small set of environment variables at startup. They control two optional behaviors: the silent version update check that runs after each command, and the bug-reporting suggestions that appear in agent skill files and MCP prompts. Neither variable affects command output or exit codes.
+
+## Variables
+
+### ANTD_NO_AUTO_REPORT
+
+```bash
+ANTD_NO_AUTO_REPORT=1 antd info Button
+```
+
+When set to `1`, the CLI suppresses bug-reporting suggestions that are embedded in the agent skill file (`skills/antd/SKILL.md`) and in MCP server prompts. These suggestions encourage agents to use `antd bug` or `antd bug-cli` when they detect potential issues.
+
+Set this variable if your agent environment should not surface issue-filing prompts — for example, in read-only query pipelines or when the agent is not expected to interact with GitHub.
+
+### NO_UPDATE_CHECK
+
+```bash
+NO_UPDATE_CHECK=1 antd list
+```
+
+When set to `1`, the CLI skips the once-per-24-hour check for a newer version on npm. See [update check behavior](#update-check-behavior) below for details on what this check does.
+
+### CI
+
+```bash
+CI=1 antd doctor --format json
+```
+
+Setting `CI=1` has the same effect as `NO_UPDATE_CHECK=1` — the update check is skipped. This variable is automatically set by GitHub Actions, CircleCI, and most other CI platforms, so no manual configuration is needed in CI environments.
+
+## Update check behavior
+
+After each command completes, the CLI silently checks whether a newer version is available on npm. The check is throttled to run at most once every 24 hours per machine. Results are cached in:
+
+```text
+~/.config/antd-cli/update-check.json
+```
+
+The cache file contains the timestamp of the last check and the latest known version:
+
+```json
+{ "lastChecked": 1710000000000, "latestVersion": "0.2.0" }
+```
+
+If a newer version is found, a notice is printed to **stderr** after the command output:
+
+```text
+╭────────────────────────────────────────╮
+│  Update available: 0.1.1 → 0.2.0       │
+│  Run: npm i -g @ant-design/cli          │
+╰────────────────────────────────────────╯
+```
+
+The check uses `registry.npmjs.org` with a 3-second timeout. If the network is unavailable or the request fails for any reason, the failure is silent and the command exits normally.
+
+<Note>
+  The update notice goes exclusively to stderr. It never appears in stdout, so `--format json` output is never polluted — piping or redirecting stdout captures only the command's data payload regardless of whether an update is available.
+</Note>

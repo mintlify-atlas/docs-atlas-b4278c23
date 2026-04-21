@@ -1,0 +1,83 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Ant Design CLI",
+  "projectDescription": "A fully-offline CLI tool for querying Ant Design component knowledge, analyzing project usage, and guiding migrations across antd v3/v4/v5/v6.",
+  "theme": "luma",
+  "primaryColor": "#848484",
+  "lightColor": "#0d0d0d",
+  "darkColor": "#ebebeb",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Agent Integration",
+            "pages": [
+              "agent-integration/overview",
+              "agent-integration/mcp-server",
+              "agent-integration/skills"
+            ]
+          },
+          {
+            "group": "Command Reference",
+            "pages": [
+              "commands/knowledge-query",
+              "commands/project-analysis",
+              "commands/migration",
+              "commands/issue-reporting"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/global-flags",
+              "configuration/version-detection",
+              "configuration/environment-variables"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Fully offline — all antd metadata bundled locally, no network calls",
+    "Version-accurate queries — 55+ per-minor snapshots across antd v3/v4/v5/v6",
+    "Agent-optimized output — --format json on every command with clean stdout/stderr separation",
+    "Bilingual support — English and Chinese output with --lang en|zh",
+    "Smart typo matching — Levenshtein distance-based component name suggestions",
+    "15 commands — from prop lookup to project-wide lint, migration guides, and API diffing",
+    "MCP server — antd mcp starts a stdio server for native IDE integration",
+    "AST-based analysis — oxc-parser powered lint and usage scanning"
+  ],
+  "publicApiSurface": [
+    "antd list",
+    "antd info <Component>",
+    "antd doc <Component>",
+    "antd demo <Component> [name]",
+    "antd token [Component]",
+    "antd semantic <Component>",
+    "antd changelog [v1] [v2] [component]",
+    "antd doctor",
+    "antd env [dir]",
+    "antd usage [dir]",
+    "antd lint [target]",
+    "antd migrate <from> <to>",
+    "antd mcp",
+    "antd bug",
+    "antd bug-cli",
+    "--format json|text|markdown",
+    "--version <v>",
+    "--lang en|zh",
+    "--detail",
+    "--antd-alias <source>"
+  ]
+}
